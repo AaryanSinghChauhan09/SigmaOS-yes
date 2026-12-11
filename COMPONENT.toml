@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-yes"
+tier = 2
+stability = "stable"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "yes(1)-compatible repeated-line output"
+upstream = []
+
+[contract]
+provides = ["yes"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "4 integration tests; output verified vs GNU yes"
+next_milestone = "Maintained"
