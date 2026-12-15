@@ -1,42 +1,60 @@
-//! yes — print STRING (default "y") followed by newline, forever.
-#![forbid(unsafe_code)]
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Faithful port of the yes(1) core: operand joining and the
+//! locale-dependent --help ancillary block.
+#![warn(missing_docs)]
 
-use std::io::{self, Write};
-
-/// The line `yes` emits for the given arguments.
-pub fn line(args: &[String]) -> String {
-    if args.is_empty() {
-        "y".to_string()
-    } else {
-        args.join(" ")
+/// Build the repeated output line: operands joined by single spaces
+/// plus a trailing newline. With no operands GNU repeats "y".
+pub fn line_for(operands: &[Vec<u8>]) -> Vec<u8> {
+    let mut line = Vec::new();
+    if operands.is_empty() {
+        line.extend_from_slice(b"y\n");
+        return line;
     }
-}
-
-/// Write `count` copies of `text\n` to `out` (bounded; for tests and reuse).
-pub fn emit(text: &str, out: &mut dyn Write, count: u64) -> io::Result<u64> {
-    let mut buf = Vec::with_capacity(text.len() + 1);
-    buf.extend_from_slice(text.as_bytes());
-    buf.push(b'\n');
-    for _ in 0..count {
-        out.write_all(&buf)?;
-    }
-    out.flush()?;
-    Ok(count)
-}
-
-/// Write `line` repeatedly until a write fails. Returns lines written.
-/// Broken pipe is treated as clean termination.
-pub fn run(args: &[String], out: &mut dyn Write) -> io::Result<u64> {
-    let text = line(args);
-    let mut buf = Vec::with_capacity(text.len() + 1);
-    buf.extend_from_slice(text.as_bytes());
-    buf.push(b'\n');
-    let mut count = 0u64;
-    loop {
-        match out.write_all(&buf).and_then(|_| out.flush()) {
-            Ok(()) => count += 1,
-            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => return Ok(count),
-            Err(e) => return Err(e),
+    for (i, op) in operands.iter().enumerate() {
+        if i > 0 {
+            line.push(b' ');
         }
+        line.extend_from_slice(op);
+    }
+    line.push(b'\n');
+    line
+}
+
+/// Repeatedly write `line` to `out` until a write error. The line is
+/// tiled into ~8 KiB chunks (like GNU's full_write buffer) so each
+/// syscall carries many lines. Returns the failing io::Error; Ok(())
+/// is unreachable in practice since the loop only ends on error.
+pub fn write_forever<W: std::io::Write>(line: &[u8], out: &mut W) -> std::io::Result<()> {
+    // Tile whole copies only — the chunk must stay a multiple of the
+    // line length so output never splits a line.
+    let reps = if line.len() <= 8192 {
+        8192 / line.len()
+    } else {
+        1
+    };
+    let mut chunk = Vec::with_capacity(line.len() * reps);
+    for _ in 0..reps {
+        chunk.extend_from_slice(line);
+    }
+    loop {
+        out.write_all(&chunk)?;
+    }
+}
+
+/// Mirrors gnulib `emit_ancillary_info`: returns true when the
+/// effective LC_MESSAGES locale name starts with "en_" (English
+/// locales suppress the --help translation-bugs line). Applies
+/// `setlocale(LC_ALL, "")` first, like `initialize_main`.
+pub fn lc_messages_is_en() -> bool {
+    // SAFETY: setlocale with valid category and ""/NULL pointers is
+    // always safe; the returned pointer is a static C string.
+    unsafe {
+        libc::setlocale(libc::LC_ALL, b"\0".as_ptr().cast());
+        let p = libc::setlocale(libc::LC_MESSAGES, std::ptr::null());
+        if p.is_null() {
+            return false;
+        }
+        std::ffi::CStr::from_ptr(p).to_bytes().starts_with(b"en_")
     }
 }

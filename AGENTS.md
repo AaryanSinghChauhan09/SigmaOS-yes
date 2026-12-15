@@ -23,4 +23,8 @@ cargo fmt --check
 
 ## Component notes
 
-- yes(1)-compatible repeated-line output
+- yes(1)-compatible repeated-line output: faithful port of GNU
+  coreutils yes — permuting getopt_long with empty optstring (only
+  --help/--version), operands joined by spaces ('y' default), ~8 KiB
+  tiled write buffer, `standard output` error diagnostic, and the
+  locale-dependent --help translation-bugs line.
