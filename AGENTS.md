@@ -28,3 +28,7 @@ cargo fmt --check
   --help/--version), operands joined by spaces ('y' default), ~8 KiB
   tiled write buffer, `standard output` error diagnostic, and the
   locale-dependent --help translation-bugs line.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-yes-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
