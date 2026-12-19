@@ -1,6 +1,6 @@
 ---
 name: sigmaos-yes-maintenance
-description: Maintain SigmaOS-yes (system): yes(1)-compatible repeated-line output
+description: "Maintain SigmaOS-yes (system): yes(1)-compatible repeated-line output"
 ---
 
 # SigmaOS-yes Maintenance & Parity Skill
