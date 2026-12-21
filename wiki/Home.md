@@ -4,7 +4,7 @@ yes(1)-compatible repeated-line output
 
 ## Overview
 
-`SigmaOS-yes` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-yes` — yes(1)-compatible repeated-line output. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
