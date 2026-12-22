@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  yes
+- Provides:  `yes`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
